@@ -275,7 +275,16 @@ def is_animal_class(cls_id: int, cls_name: str, model_type: str) -> bool:
 def run_detection(image_np, confidence: float, model_choice: str = "coco"):
     """Run YOLO detection and filter animal-only results."""
     model, model_type = load_model(model_choice)
-    results = model.predict(source=image_np, conf=confidence, verbose=False)
+    # Ultralytics expects BGR when given a numpy ndarray
+    image_bgr = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
+    results = model.predict(
+        source=image_bgr,
+        conf=confidence,
+        iou=0.45,
+        agnostic_nms=True,
+        imgsz=640,
+        verbose=False,
+    )
     result = results[0]
 
     detections = []
