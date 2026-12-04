@@ -432,9 +432,9 @@ def run_detection(image_np: np.ndarray, confidence: float, model_choice: str = "
     results = model.predict(
         source=image_bgr,
         conf=confidence,
-        iou=0.55,
-        agnostic_nms=False,
-        imgsz=1024 if model_type == "custom" else 640,
+        iou=0.45,
+        agnostic_nms=True,
+        imgsz=640,
         verbose=False,
     )
     result = results[0]
