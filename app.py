@@ -56,38 +56,34 @@ st.markdown(
 
 /* Hide sidebar completely for clean top-navbar layout */
 section[data-testid="stSidebar"],
-[data-testid="collapsedControl"],
-button[kind="header"] {
+[data-testid="collapsedControl"] {
     display: none !important;
 }
 
-html, body, [class*="st-"] {
+header[data-testid="stHeader"] {
+    background-color: #f5f2eb !important;
+}
+
+html, body {
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     color: #1c241e;
 }
 
 .stApp {
     background-color: #f5f2eb;
+    color: #1c241e;
 }
 
 .block-container {
     padding-top: 1.25rem;
-    padding-bottom: 3rem;
+    padding-bottom: 6.5rem;
     max-width: 1160px;
 }
 
 /* ── Top Navbar ── */
-.nav-wrap {
-    background: #ffffff;
-    border: 1px solid #e3ddd0;
-    border-radius: 14px;
-    padding: 0.75rem 1.25rem;
-    margin-bottom: 1.75rem;
-    box-shadow: 0 2px 10px rgba(28, 36, 30, 0.04);
-}
 .brand-title {
     font-family: 'Lora', Georgia, serif;
-    font-size: 1.22rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #1b4332;
     line-height: 1.2;
@@ -95,30 +91,36 @@ html, body, [class*="st-"] {
 }
 .brand-sub {
     font-size: 0.78rem;
-    color: #6b746a;
+    color: #5e6960;
     margin: 0.1rem 0 0 0;
 }
-
-/* Navbar buttons */
-div[data-testid="stHorizontalBlock"].nav-row button {
-    border-radius: 8px !important;
-    font-size: 0.88rem !important;
-    font-weight: 600 !important;
-    padding: 0.45rem 0.9rem !important;
-    transition: all 0.15s ease !important;
+.nav-divider {
+    border: none;
+    border-top: 1px solid #dfd9cb;
+    margin: 0.75rem 0 1.5rem 0;
 }
 
 /* Secondary (inactive nav) */
 button[kind="secondary"] {
-    background-color: transparent !important;
-    color: #4a554c !important;
-    border: 1px solid transparent !important;
+    background-color: #ffffff !important;
+    color: #2f3b31 !important;
+    border: 1px solid #ddd6c7 !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
     box-shadow: none !important;
 }
+button[kind="secondary"] p,
+button[kind="secondary"] span {
+    color: #2f3b31 !important;
+}
 button[kind="secondary"]:hover {
-    background-color: #eef2ec !important;
+    background-color: #eaf2ec !important;
     color: #1b4332 !important;
-    border-color: #d6dfd7 !important;
+    border-color: #9dc0a8 !important;
+}
+button[kind="secondary"]:hover p,
+button[kind="secondary"]:hover span {
+    color: #1b4332 !important;
 }
 
 /* Primary (active nav & main CTA) */
@@ -126,11 +128,49 @@ button[kind="primary"] {
     background-color: #1b4332 !important;
     color: #ffffff !important;
     border: 1px solid #1b4332 !important;
-    box-shadow: 0 2px 6px rgba(27, 67, 50, 0.18) !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 6px rgba(27, 67, 50, 0.2) !important;
+}
+button[kind="primary"] p,
+button[kind="primary"] span {
+    color: #ffffff !important;
 }
 button[kind="primary"]:hover {
     background-color: #143326 !important;
     border-color: #143326 !important;
+}
+
+/* ── Inputs & Widgets (ensure readable light surfaces) ── */
+[data-baseweb="select"] > div {
+    background-color: #ffffff !important;
+    color: #1c241e !important;
+    border: 1px solid #d5cebe !important;
+    border-radius: 9px !important;
+}
+[data-baseweb="select"] span,
+[data-baseweb="select"] div {
+    color: #1c241e !important;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    background-color: #ffffff !important;
+    border: 1.5px dashed #b9b19f !important;
+    border-radius: 12px !important;
+    color: #1c241e !important;
+}
+[data-testid="stFileUploaderDropzone"] span,
+[data-testid="stFileUploaderDropzone"] small,
+[data-testid="stFileUploaderDropzone"] div {
+    color: #3d483f !important;
+}
+
+/* Alert boxes (st.info, st.warning, st.success) */
+[data-testid="stAlert"] {
+    border-radius: 10px !important;
+}
+[data-testid="stAlert"] p {
+    color: #1c241e !important;
 }
 
 /* ── Editorial Hero / Page Title ── */
@@ -323,14 +363,28 @@ button[kind="primary"]:hover {
     border-bottom-color: #1b4332 !important;
 }
 
-/* ── Footer ── */
+/* ── Footer & Bottom Grass Border ── */
 .site-footer {
     text-align: center;
-    color: #717a71;
+    color: #5e6960;
     font-size: 0.8rem;
-    padding: 1.5rem 0 0.5rem 0;
+    padding: 1.5rem 0 1.2rem 0;
     border-top: 1px solid #dfd9cb;
     margin-top: 2.5rem;
+}
+
+.grass-footer-strip {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 68px;
+    pointer-events: none;
+    z-index: 99;
+    background-repeat: repeat-x;
+    background-position: bottom left;
+    background-size: 280px 68px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 68' preserveAspectRatio='none'%3E%3Cpath d='M0,68 L0,46 Q8,22 18,46 Q24,14 34,44 Q42,20 50,48 Q58,10 68,46 Q78,24 88,48 Q98,12 108,45 Q118,22 128,48 Q138,14 148,46 Q158,20 168,48 Q178,10 188,45 Q198,22 208,47 Q218,14 228,46 Q238,22 248,47 Q258,12 268,46 Q274,26 280,46 L280,68 Z' fill='%2352b788' opacity='0.85'/%3E%3Cpath d='M0,68 L0,52 Q12,24 22,52 Q30,18 42,50 Q52,26 62,52 Q74,16 84,50 Q94,28 104,52 Q116,18 126,50 Q136,26 146,52 Q158,14 170,50 Q180,26 190,52 Q202,16 214,50 Q224,26 234,52 Q246,18 258,50 Q268,26 280,52 L280,68 Z' fill='%2340916c' opacity='0.92'/%3E%3Cpath d='M0,68 L0,56 Q6,36 14,56 Q22,30 30,56 Q38,38 46,56 Q56,28 66,56 Q74,38 82,56 Q92,30 102,56 Q110,38 118,56 Q128,28 138,56 Q146,38 154,56 Q164,30 174,56 Q182,38 190,56 Q200,28 210,56 Q218,38 226,56 Q236,30 246,56 Q254,38 262,56 Q270,32 280,56 L280,68 Z' fill='%231b4332'/%3E%3C/svg%3E");
 }
 </style>
 """,
@@ -495,32 +549,31 @@ def get_model_options():
 # Top Navigation Bar
 # ═══════════════════════════════════════════════════════════════════════════
 
-with st.container():
-    st.markdown('<div class="nav-wrap">', unsafe_allow_html=True)
-    nav_left, nav_right = st.columns([2.2, 3.8], vertical_alignment="center")
-    with nav_left:
-        st.markdown(
-            """
-            <div>
-                <div class="brand-title">Animal Detection &amp; Counting</div>
-                <div class="brand-sub">Sistem Pemantauan Satwa Berbasis YOLO</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with nav_right:
-        btn_cols = st.columns(len(PAGES))
-        for col, p_name in zip(btn_cols, PAGES):
-            is_active = st.session_state["page"] == p_name
-            if col.button(
-                p_name,
-                key=f"nav_{p_name}",
-                type="primary" if is_active else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["page"] = p_name
-                st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
+nav_left, nav_right = st.columns([2.2, 3.8], vertical_alignment="center")
+with nav_left:
+    st.markdown(
+        """
+        <div>
+            <div class="brand-title">Animal Detection &amp; Counting</div>
+            <div class="brand-sub">Sistem Pemantauan Satwa Berbasis YOLO</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with nav_right:
+    btn_cols = st.columns(len(PAGES))
+    for col, p_name in zip(btn_cols, PAGES):
+        is_active = st.session_state["page"] == p_name
+        if col.button(
+            p_name,
+            key=f"nav_{p_name}",
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["page"] = p_name
+            st.rerun()
+
+st.markdown('<hr class="nav-divider">', unsafe_allow_html=True)
 
 page = st.session_state["page"]
 model_options = get_model_options()
@@ -926,6 +979,7 @@ st.markdown(
     <div class="site-footer">
         Animal Detection &amp; Counting System &middot; Kelompok 4 &middot; UAS Praktikum Visi Komputer 2026
     </div>
+    <div class="grass-footer-strip"></div>
     """,
     unsafe_allow_html=True,
 )
