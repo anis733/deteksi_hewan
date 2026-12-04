@@ -17,9 +17,9 @@ import streamlit as st
 # ─── Page Config ────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Animal Detection & Counting System",
-    page_icon="🐾",
+    page_icon="🌿",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ─── Paths ──────────────────────────────────────────────────────────────────
@@ -43,217 +43,293 @@ COCO_ANIMAL_NAMES = {
     23: "giraffe",
 }
 
-# ─── Custom CSS (Minimalist, Clean & Classy Dark Navy) ──────────────────────
+PAGES = ["Beranda", "Deteksi Hewan", "Hasil Deteksi", "Tentang"]
+
+if "page" not in st.session_state:
+    st.session_state["page"] = "Beranda"
+
+# ─── Custom CSS (Wildlife / Savanna Reserve Theme & Top Navbar) ─────────────
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@600;700&display=swap');
+
+/* Hide sidebar completely for clean top-navbar layout */
+section[data-testid="stSidebar"],
+[data-testid="collapsedControl"],
+button[kind="header"] {
+    display: none !important;
+}
 
 html, body, [class*="st-"] {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1c241e;
 }
 
 .stApp {
-    background: #070c18;
-    color: #e2e8f0;
+    background-color: #f5f2eb;
 }
 
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 2.5rem;
-    max-width: 1180px;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+    max-width: 1160px;
 }
 
-/* ── Sidebar ── */
-section[data-testid="stSidebar"] {
-    background: #0b1222;
-    border-right: 1px solid rgba(148, 163, 184, 0.12);
-}
-section[data-testid="stSidebar"] .stRadio > div {
-    gap: 0.35rem;
-}
-section[data-testid="stSidebar"] .stRadio label {
-    color: #cbd5e1 !important;
-    font-weight: 500;
-    font-size: 0.93rem;
-    padding: 0.35rem 0.5rem;
-    border-radius: 8px;
-    transition: background 0.15s ease;
-}
-section[data-testid="stSidebar"] .stRadio label:hover {
-    background: rgba(59, 130, 246, 0.08);
-}
-
-/* ── Header Banner ── */
-.page-header {
-    background: linear-gradient(135deg, #0f1b33 0%, #152647 100%);
-    border: 1px solid rgba(96, 165, 250, 0.22);
-    border-left: 4px solid #3b82f6;
+/* ── Top Navbar ── */
+.nav-wrap {
+    background: #ffffff;
+    border: 1px solid #e3ddd0;
     border-radius: 14px;
-    padding: 1.75rem 2rem;
+    padding: 0.75rem 1.25rem;
     margin-bottom: 1.75rem;
+    box-shadow: 0 2px 10px rgba(28, 36, 30, 0.04);
 }
-.page-header .eyebrow {
-    color: #60a5fa;
+.brand-title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #1b4332;
+    line-height: 1.2;
+    margin: 0;
+}
+.brand-sub {
+    font-size: 0.78rem;
+    color: #6b746a;
+    margin: 0.1rem 0 0 0;
+}
+
+/* Navbar buttons */
+div[data-testid="stHorizontalBlock"].nav-row button {
+    border-radius: 8px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    padding: 0.45rem 0.9rem !important;
+    transition: all 0.15s ease !important;
+}
+
+/* Secondary (inactive nav) */
+button[kind="secondary"] {
+    background-color: transparent !important;
+    color: #4a554c !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+button[kind="secondary"]:hover {
+    background-color: #eef2ec !important;
+    color: #1b4332 !important;
+    border-color: #d6dfd7 !important;
+}
+
+/* Primary (active nav & main CTA) */
+button[kind="primary"] {
+    background-color: #1b4332 !important;
+    color: #ffffff !important;
+    border: 1px solid #1b4332 !important;
+    box-shadow: 0 2px 6px rgba(27, 67, 50, 0.18) !important;
+}
+button[kind="primary"]:hover {
+    background-color: #143326 !important;
+    border-color: #143326 !important;
+}
+
+/* ── Editorial Hero / Page Title ── */
+.hero-box {
+    background: linear-gradient(120deg, #1b4332 0%, #26543f 65%, #345e3d 100%);
+    border-radius: 16px;
+    padding: 2.1rem 2.25rem;
+    margin-bottom: 1.75rem;
+    color: #f8f7f3;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #163829;
+}
+.hero-box::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    bottom: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 155, 56, 0.22) 0%, rgba(217, 155, 56, 0) 70%);
+    pointer-events: none;
+}
+.hero-kicker {
+    display: inline-block;
+    background: rgba(217, 155, 56, 0.2);
+    color: #f6cf86;
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    margin-bottom: 0.35rem;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.7rem;
+    letter-spacing: 0.4px;
 }
-.page-header h1 {
-    color: #f8fafc;
-    font-size: 1.85rem;
+.hero-box h1 {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 2rem;
     font-weight: 700;
-    margin: 0 0 0.35rem 0;
-    letter-spacing: -0.4px;
+    margin: 0 0 0.45rem 0;
+    color: #ffffff;
+    letter-spacing: -0.3px;
 }
-.page-header p {
-    color: #94a3b8;
-    font-size: 0.95rem;
+.hero-box p {
+    color: #dbe6df;
+    font-size: 0.96rem;
     margin: 0;
-    line-height: 1.5;
+    max-width: 680px;
+    line-height: 1.55;
+}
+
+.page-title-bar {
+    border-bottom: 1px solid #dfd9cb;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+.page-title-bar h1 {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #1b4332;
+    margin: 0 0 0.25rem 0;
+}
+.page-title-bar p {
+    color: #5e6960;
+    font-size: 0.93rem;
+    margin: 0;
 }
 
 /* ── Stat Cards ── */
-.stat-card {
-    background: #0f172a;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-top: 2px solid #3b82f6;
+.metric-card {
+    background: #ffffff;
+    border: 1px solid #e3ddd0;
     border-radius: 12px;
-    padding: 1.25rem 1.35rem;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 1px 4px rgba(28, 36, 30, 0.03);
 }
-.stat-card:hover {
-    border-color: rgba(96, 165, 250, 0.45);
-    transform: translateY(-2px);
-}
-.stat-label {
-    color: #94a3b8;
-    font-size: 0.76rem;
+.metric-label {
+    color: #667168;
+    font-size: 0.78rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.9px;
-    margin-bottom: 0.45rem;
+    letter-spacing: 0.6px;
+    margin-bottom: 0.35rem;
 }
-.stat-value {
-    color: #f8fafc;
+.metric-value {
+    font-family: 'Lora', Georgia, serif;
+    color: #1b4332;
     font-size: 1.75rem;
     font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.3px;
 }
-.stat-sub {
-    color: #60a5fa;
+.metric-accent {
+    color: #b4690e;
     font-size: 0.8rem;
-    margin-top: 0.3rem;
+    font-weight: 500;
+    margin-top: 0.25rem;
 }
 
-/* ── Content Cards ── */
-.clean-card {
-    background: #0f172a;
-    border: 1px solid rgba(148, 163, 184, 0.14);
+/* ── Surface Cards ── */
+.surface-card {
+    background: #ffffff;
+    border: 1px solid #e3ddd0;
     border-radius: 12px;
-    padding: 1.5rem 1.65rem;
+    padding: 1.4rem 1.5rem;
     margin-bottom: 1rem;
 }
-.clean-card h3 {
-    color: #f1f5f9;
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin: 0 0 0.6rem 0;
+.surface-card h3 {
+    font-family: 'Lora', Georgia, serif;
+    color: #1b4332;
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
 }
-.clean-card p, .clean-card li {
-    color: #94a3b8;
+.surface-card p, .surface-card li {
+    color: #49544b;
     font-size: 0.92rem;
-    line-height: 1.7;
-    margin-bottom: 0.35rem;
+    line-height: 1.65;
 }
 
 /* ── Section Heading ── */
-.section-heading {
-    color: #f1f5f9;
-    font-size: 1.08rem;
-    font-weight: 600;
-    margin: 1.5rem 0 0.9rem 0;
-    padding-bottom: 0.45rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    letter-spacing: -0.1px;
+.sec-head {
+    font-family: 'Lora', Georgia, serif;
+    color: #1c241e;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.85rem 0;
 }
 
 /* ── Species Pill ── */
-.species-pill {
-    background: #0f172a;
-    border: 1px solid rgba(96, 165, 250, 0.25);
+.species-badge {
+    background: #ffffff;
+    border: 1px solid #d9d2c3;
+    border-left: 4px solid #b4690e;
     border-radius: 10px;
-    padding: 0.9rem 1rem;
+    padding: 0.85rem 1rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 0.5rem;
 }
-.species-pill .sp-name {
-    color: #e2e8f0;
+.species-badge .sp-name {
+    color: #1c241e;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.93rem;
 }
-.species-pill .sp-count {
-    background: rgba(59, 130, 246, 0.18);
-    color: #60a5fa;
+.species-badge .sp-count {
+    background: #eaf2ec;
+    color: #1b4332;
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
 }
 
-/* ── Buttons ── */
-.stButton > button {
-    background: #2563eb;
-    color: #ffffff;
-    border: 1px solid rgba(96, 165, 250, 0.3);
-    border-radius: 9px;
-    padding: 0.55rem 1.4rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: background 0.18s ease, transform 0.15s ease;
-}
-.stButton > button:hover {
-    background: #1d4ed8;
-    border-color: #60a5fa;
-    transform: translateY(-1px);
-}
-
+/* ── Download Buttons ── */
 .stDownloadButton > button {
-    background: #0f172a !important;
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    background-color: #ffffff !important;
+    color: #1b4332 !important;
+    border: 1px solid #1b4332 !important;
     border-radius: 9px !important;
     font-weight: 600 !important;
-    font-size: 0.9rem !important;
 }
 .stDownloadButton > button:hover {
-    background: #1e293b !important;
-    border-color: #60a5fa !important;
-    color: #ffffff !important;
+    background-color: #eaf2ec !important;
 }
 
-/* ── Media & Table ── */
+/* ── Images & Tables ── */
 [data-testid="stImage"] img {
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    border: 1px solid #e3ddd0;
 }
 [data-testid="stDataFrame"] {
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.14);
+    border: 1px solid #e3ddd0;
     overflow: hidden;
 }
 
+/* ── Tabs ── */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.5rem;
+    border-bottom: 1px solid #dfd9cb;
+}
+.stTabs [data-baseweb="tab"] {
+    color: #5e6960;
+    font-weight: 600;
+}
+.stTabs [aria-selected="true"] {
+    color: #1b4332 !important;
+    border-bottom-color: #1b4332 !important;
+}
+
 /* ── Footer ── */
-.app-footer {
+.site-footer {
     text-align: center;
-    color: #64748b;
-    font-size: 0.78rem;
-    padding: 1.75rem 0 0.5rem 0;
-    border-top: 1px solid rgba(148, 163, 184, 0.1);
+    color: #717a71;
+    font-size: 0.8rem;
+    padding: 1.5rem 0 0.5rem 0;
+    border-top: 1px solid #dfd9cb;
     margin-top: 2.5rem;
 }
 </style>
@@ -268,7 +344,7 @@ section[data-testid="stSidebar"] .stRadio label:hover {
 
 @st.cache_resource(show_spinner=False)
 def load_model(model_choice: str = "custom"):
-    """Load YOLO model — supports Custom Animal Detector and COCO Pretrained."""
+    """Load YOLO model — Custom Animal Detector or COCO Pretrained."""
     from ultralytics import YOLO
 
     if model_choice == "custom" and CUSTOM_MODEL_PATH.exists():
@@ -286,7 +362,7 @@ def load_model(model_choice: str = "custom"):
 
 
 def is_animal_class(cls_id: int, model_type: str) -> bool:
-    """Pastikan hanya kategori hewan yang dihitung."""
+    """Pastikan hanya objek kategori hewan yang dihitung."""
     if model_type == "coco":
         return int(cls_id) in COCO_ANIMAL_IDS
     return True
@@ -296,10 +372,9 @@ def run_detection(image_np: np.ndarray, confidence: float, model_choice: str = "
     """Run YOLO detection and filter animal-only results."""
     model, model_type = load_model(model_choice)
 
-    # Ultralytics expects BGR when given a numpy ndarray
+    # Ultralytics mengharapkan format BGR untuk input numpy array
     image_bgr = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
 
-    # Gunakan resolusi lebih tinggi (1024) dan IoU 0.55 agar hewan kecil/berdekatan tetap terdeteksi
     results = model.predict(
         source=image_bgr,
         conf=confidence,
@@ -333,7 +408,7 @@ def run_detection(image_np: np.ndarray, confidence: float, model_choice: str = "
 
 
 def draw_detections(image_np: np.ndarray, detections: list[dict]) -> np.ndarray:
-    """Draw clean bounding boxes, labels, and confidence on the image."""
+    """Draw wildlife-themed bounding boxes, labels, and confidence on the image."""
     img = image_np.copy()
     h, w = img.shape[:2]
 
@@ -343,12 +418,12 @@ def draw_detections(image_np: np.ndarray, detections: list[dict]) -> np.ndarray:
     padding = max(4, int(base / 260))
 
     palette = [
-        (59, 130, 246),   # blue
-        (16, 185, 129),   # emerald
-        (245, 158, 11),   # amber
-        (239, 68, 68),    # red
-        (139, 92, 246),   # violet
-        (20, 184, 166),   # teal
+        (27, 94, 58),     # deep forest green
+        (194, 106, 10),   # savanna amber
+        (180, 62, 34),    # terracotta
+        (21, 101, 112),   # river teal
+        (93, 64, 55),     # earth brown
+        (55, 81, 126),    # dusk slate
     ]
 
     unique_names = list({d["name"] for d in detections})
@@ -394,114 +469,82 @@ def image_to_bytes(image_np: np.ndarray, fmt: str = "PNG") -> bytes:
     return buf.getvalue()
 
 
-def render_header(eyebrow: str, title: str, subtitle: str):
-    """Render a consistent, classy page header."""
-    st.markdown(
-        f"""
-        <div class="page-header">
-            <div class="eyebrow">{eyebrow}</div>
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-def render_stat_card(col, label: str, value, sub: str = ""):
-    """Render a minimalist stat card."""
-    sub_html = f'<div class="stat-sub">{sub}</div>' if sub else ""
+def render_metric(col, label: str, value, note: str = ""):
+    note_html = f'<div class="metric-accent">{note}</div>' if note else ""
     col.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">{label}</div>
-            <div class="stat-value">{value}</div>
-            {sub_html}
+        <div class="metric-card">
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{value}</div>
+            {note_html}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# Sidebar Navigation
-# ═══════════════════════════════════════════════════════════════════════════
-
-with st.sidebar:
-    st.markdown(
-        """
-        <div style="padding: 0.75rem 0 0.5rem 0;">
-            <div style="color:#60a5fa; font-size:0.72rem; font-weight:700; letter-spacing:1.4px; text-transform:uppercase;">
-                Computer Vision
-            </div>
-            <div style="color:#f8fafc; font-size:1.2rem; font-weight:700; margin-top:0.2rem;">
-                Animal Detection
-            </div>
-            <div style="color:#64748b; font-size:0.8rem; margin-top:0.15rem;">
-                YOLO Detection &amp; Counting
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown("---")
-
-    page = st.radio(
-        "Navigasi",
-        ["Dashboard", "Animal Detection", "Detection Results", "About"],
-        label_visibility="collapsed",
-    )
-
-    st.markdown("---")
-
-    # Model selector: default ke Custom (Animal Detector) jika tersedia
-    model_options = {}
+def get_model_options():
+    options = {}
     if CUSTOM_MODEL_PATH.exists():
-        model_options["Custom (Animal Detector)"] = "custom"
-    model_options["YOLOv11n (COCO Pretrained)"] = "coco"
+        options["Custom — African Wildlife (4 Spesies)"] = "custom"
+    options["YOLOv11n — COCO Pretrained (10 Spesies)"] = "coco"
+    return options
 
-    selected_model_label = st.selectbox(
-        "Model Deteksi",
-        list(model_options.keys()),
-        index=0,
-        help="Custom: dilatih khusus untuk 4 hewan liar Afrika. COCO Pretrained: mendukung 10 hewan umum (kucing, anjing, burung, sapi, zebra, gajah, dll.).",
-    )
-    selected_model_key = model_options[selected_model_label]
 
-    st.markdown(
-        f"""
-        <div style="background:#0f172a; border:1px solid rgba(148,163,184,0.14); border-radius:10px; padding:0.85rem 1rem; margin-top:0.5rem;">
-            <div style="color:#64748b; font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:1px;">
-                Model Aktif
+# ═══════════════════════════════════════════════════════════════════════════
+# Top Navigation Bar
+# ═══════════════════════════════════════════════════════════════════════════
+
+with st.container():
+    st.markdown('<div class="nav-wrap">', unsafe_allow_html=True)
+    nav_left, nav_right = st.columns([2.2, 3.8], vertical_alignment="center")
+    with nav_left:
+        st.markdown(
+            """
+            <div>
+                <div class="brand-title">Animal Detection &amp; Counting</div>
+                <div class="brand-sub">Sistem Pemantauan Satwa Berbasis YOLO</div>
             </div>
-            <div style="color:#60a5fa; font-size:0.88rem; font-weight:600; margin-top:0.25rem;">
-                {selected_model_label}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
+    with nav_right:
+        btn_cols = st.columns(len(PAGES))
+        for col, p_name in zip(btn_cols, PAGES):
+            is_active = st.session_state["page"] == p_name
+            if col.button(
+                p_name,
+                key=f"nav_{p_name}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["page"] = p_name
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
+page = st.session_state["page"]
+model_options = get_model_options()
+if "selected_model_label" not in st.session_state or st.session_state["selected_model_label"] not in model_options:
+    st.session_state["selected_model_label"] = list(model_options.keys())[0]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Page 1: Beranda (Dashboard)
+# ═══════════════════════════════════════════════════════════════════════════
+
+if page == "Beranda":
     st.markdown(
         """
-        <div style="color:#475569; font-size:0.75rem; margin-top:2rem; text-align:center;">
-            Kelompok 4 — UAS Visi Komputer
+        <div class="hero-box">
+            <span class="hero-kicker">Computer Vision · Wildlife Monitoring</span>
+            <h1>Animal Detection &amp; Counting System</h1>
+            <p>
+                Deteksi dan hitung populasi satwa dari foto lapangan maupun citra kamera pengawas secara otomatis
+                menggunakan arsitektur YOLO (You Only Look Once).
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
-    )
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# Page: Dashboard
-# ═══════════════════════════════════════════════════════════════════════════
-
-if page == "Dashboard":
-    render_header(
-        "Computer Vision Dashboard",
-        "Animal Detection & Counting System",
-        "Sistem deteksi dan penghitungan hewan otomatis berbasis arsitektur YOLO.",
     )
 
     total_detected = st.session_state.get("total_detected", 0)
@@ -510,89 +553,106 @@ if page == "Dashboard":
     images_processed = st.session_state.get("images_processed", 0)
 
     c1, c2, c3, c4 = st.columns(4)
-    render_stat_card(c1, "Gambar Diproses", images_processed)
-    render_stat_card(c2, "Total Hewan Terdeteksi", total_detected)
-    render_stat_card(c3, "Jenis Hewan Berbeda", total_species)
-    render_stat_card(c4, "Hewan Terbanyak", top_animal)
+    render_metric(c1, "Gambar Diproses", images_processed)
+    render_metric(c2, "Total Hewan", total_detected)
+    render_metric(c3, "Jenis Terdeteksi", total_species)
+    render_metric(c4, "Spesies Dominan", top_animal)
 
-    st.markdown('<div class="section-heading">Ringkasan Sistem</div>', unsafe_allow_html=True)
-
-    f1, f2, f3 = st.columns(3)
-    for col, title, desc in zip(
-        [f1, f2, f3],
-        ["Deteksi Otomatis", "Analisis & Statistik", "Ekspor Hasil"],
-        [
-            "Mengidentifikasi dan menghitung objek hewan secara akurat dari gambar berformat JPG, JPEG, atau PNG menggunakan YOLO.",
-            "Menampilkan distribusi jenis hewan, tingkat keyakinan (confidence), serta koordinat bounding box dalam tabel terstruktur.",
-            "Unduh gambar hasil anotasi lengkap dengan bounding box dan label dalam format PNG maupun JPG.",
-        ],
-    ):
-        col.markdown(
-            f"""
-            <div class="clean-card" style="min-height: 155px;">
-                <h3>{title}</h3>
-                <p>{desc}</p>
+    st.markdown('<div class="sec-head">Lingkup Satwa &amp; Lingkungan</div>', unsafe_allow_html=True)
+    col_info, col_cta = st.columns([2.2, 1])
+    with col_info:
+        st.markdown(
+            """
+            <div class="surface-card">
+                <h3>Dua Mode Model Deteksi</h3>
+                <p>
+                    Sistem menyediakan model <strong>Custom African Wildlife</strong> yang dilatih khusus untuk satwa sabana
+                    (<em>buffalo, elephant, rhino, zebra</em>), serta model <strong>YOLOv11n COCO</strong> untuk hewan umum
+                    seperti burung, kucing, anjing, kuda, domba, sapi, beruang, hingga jerapah.
+                </p>
+                <p style="margin-bottom:0;">
+                    Setiap deteksi disaring agar hanya menghitung kategori hewan dan mencegah penghitungan ganda pada objek yang sama.
+                </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
+    with col_cta:
+        st.markdown(
+            """
+            <div class="surface-card">
+                <h3>Mulai Pengujian</h3>
+                <p>Unggah foto hewan atau gunakan gambar sabana demo untuk melihat hasil bounding box dan statistik.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button("Buka Halaman Deteksi", type="primary", use_container_width=True):
+            st.session_state["page"] = "Deteksi Hewan"
+            st.rerun()
 
-    st.markdown('<div class="section-heading">Alur Penggunaan</div>', unsafe_allow_html=True)
+    demo_files = sorted(DEMO_DIR.glob("*")) if DEMO_DIR.exists() else []
+    if demo_files:
+        st.markdown('<div class="sec-head">Sampel Citra Habitat Satwa</div>', unsafe_allow_html=True)
+        g_cols = st.columns(min(len(demo_files), 4))
+        for i, dfile in enumerate(demo_files[:4]):
+            with g_cols[i]:
+                st.image(
+                    Image.open(dfile).convert("RGB"),
+                    caption=dfile.stem.replace("_", " ").title(),
+                    use_container_width=True,
+                )
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Page 2: Deteksi Hewan
+# ═══════════════════════════════════════════════════════════════════════════
+
+elif page == "Deteksi Hewan":
     st.markdown(
         """
-        <div class="clean-card">
-            <ol style="margin:0; padding-left:1.25rem;">
-                <li>Pilih model deteksi yang sesuai pada panel sidebar (<strong>Custom Animal Detector</strong> atau <strong>YOLOv11n COCO</strong>).</li>
-                <li>Masuk ke halaman <strong>Animal Detection</strong>, lalu unggah gambar atau pilih gambar demo.</li>
-                <li>Sesuaikan <strong>Confidence Threshold</strong> dan klik <strong>Mulai Deteksi Hewan</strong>.</li>
-                <li>Tinjau perbandingan gambar, statistik lengkap, tabel deteksi, dan unduh hasilnya pada halaman <strong>Detection Results</strong>.</li>
-            </ol>
+        <div class="page-title-bar">
+            <h1>Deteksi &amp; Penghitungan Hewan</h1>
+            <p>Atur model serta confidence threshold, lalu unggah gambar atau pilih sampel demo.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+    # Control bar (pengganti sidebar)
+    ctrl1, ctrl2 = st.columns([1.4, 1.6])
+    with ctrl1:
+        selected_model_label = st.selectbox(
+            "Model YOLO",
+            list(model_options.keys()),
+            index=list(model_options.keys()).index(st.session_state["selected_model_label"]),
+            help="Pilih model Custom untuk satwa liar Afrika atau COCO Pretrained untuk hewan umum.",
+        )
+        st.session_state["selected_model_label"] = selected_model_label
+        selected_model_key = model_options[selected_model_label]
 
-# ═══════════════════════════════════════════════════════════════════════════
-# Page: Animal Detection
-# ═══════════════════════════════════════════════════════════════════════════
-
-elif page == "Animal Detection":
-    render_header(
-        "Deteksi Objek",
-        "Animal Detection",
-        "Unggah gambar hewan atau gunakan sampel demo untuk memulai proses deteksi dan penghitungan.",
-    )
-
-    st.markdown('<div class="section-heading">Parameter Deteksi</div>', unsafe_allow_html=True)
-    s1, s2 = st.columns([3, 1])
-    with s1:
+    with ctrl2:
         confidence = st.slider(
             "Confidence Threshold",
             min_value=0.10,
             max_value=0.95,
             value=0.35,
             step=0.05,
-            help="Ambang batas keyakinan minimum agar sebuah objek dianggap valid.",
+            help="Ambang batas minimum tingkat keyakinan deteksi.",
         )
-    with s2:
-        render_stat_card(st, "Threshold Aktif", f"{confidence * 100:.0f}%")
 
-    st.markdown('<div class="section-heading">Sumber Gambar</div>', unsafe_allow_html=True)
     tab_upload, tab_demo = st.tabs(["Unggah Gambar", "Gambar Demo"])
-
     input_image = None
 
     with tab_upload:
         uploaded_file = st.file_uploader(
-            "Pilih file gambar (JPG, JPEG, PNG)",
+            "Pilih gambar (JPG, JPEG, PNG)",
             type=["jpg", "jpeg", "png"],
-            help="Unggah gambar yang berisi hewan untuk dideteksi.",
         )
         if uploaded_file is not None:
             input_image = Image.open(uploaded_file).convert("RGB")
             st.session_state.pop("demo_selected", None)
-            st.caption(f"File terpilih: {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)")
+            st.caption(f"File: {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)")
 
     with tab_demo:
         demo_files = sorted(DEMO_DIR.glob("*")) if DEMO_DIR.exists() else []
@@ -602,7 +662,7 @@ elif page == "Animal Detection":
                 with demo_cols[i % len(demo_cols)]:
                     demo_img = Image.open(dfile).convert("RGB")
                     st.image(demo_img, caption=dfile.stem.replace("_", " ").title(), use_container_width=True)
-                    if st.button("Pilih Gambar", key=f"demo_{i}", use_container_width=True):
+                    if st.button("Gunakan", key=f"demo_{i}", use_container_width=True):
                         st.session_state["demo_selected"] = str(dfile)
                         input_image = demo_img
 
@@ -614,31 +674,31 @@ elif page == "Animal Detection":
             st.info("Tidak ada gambar demo yang tersedia.")
 
     if input_image is not None:
-        st.markdown('<div class="section-heading">Preview &amp; Eksekusi</div>', unsafe_allow_html=True)
-        prev_col, action_col = st.columns([2, 1])
+        st.markdown('<div class="sec-head">Preview Gambar</div>', unsafe_allow_html=True)
+        prev_col, info_col = st.columns([2, 1])
         with prev_col:
             st.image(input_image, caption="Gambar Input", use_container_width=True)
-        with action_col:
+        with info_col:
             st.markdown(
                 f"""
-                <div class="clean-card">
-                    <h3>Siap Diproses</h3>
+                <div class="surface-card">
+                    <h3>Ringkasan Pengaturan</h3>
                     <p><strong>Model:</strong> {selected_model_label}</p>
                     <p><strong>Threshold:</strong> {confidence * 100:.0f}%</p>
-                    <p><strong>Resolusi Gambar:</strong> {input_image.width} × {input_image.height} px</p>
+                    <p style="margin-bottom:0;"><strong>Dimensi:</strong> {input_image.width} × {input_image.height} px</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            detect_clicked = st.button("Mulai Deteksi Hewan", use_container_width=True)
+            detect_clicked = st.button("Mulai Deteksi Hewan", type="primary", use_container_width=True)
 
         if detect_clicked:
             image_np = np.array(input_image)
-            with st.spinner("Sedang menganalisis gambar dengan model YOLO..."):
+            with st.spinner("Mendeteksi dan menghitung hewan pada gambar..."):
                 detections = run_detection(image_np, confidence, selected_model_key)
 
             if not detections:
-                st.warning("Tidak ada hewan yang terdeteksi pada threshold ini. Coba turunkan nilai Confidence Threshold atau ganti model di sidebar.")
+                st.warning("Tidak ada hewan yang terdeteksi pada threshold ini. Coba turunkan Confidence Threshold atau ganti model.")
                 st.session_state.pop("detections", None)
                 st.session_state.pop("result_image", None)
             else:
@@ -654,35 +714,35 @@ elif page == "Animal Detection":
                 st.session_state["top_animal"] = counter.most_common(1)[0][0]
                 st.session_state["images_processed"] = st.session_state.get("images_processed", 0) + 1
 
-                st.success(f"Deteksi selesai: ditemukan {len(detections)} hewan dari {len(counter)} jenis berbeda. Buka halaman Detection Results untuk detail lengkap.")
+                st.success(f"Berhasil mendeteksi {len(detections)} hewan dari {len(counter)} jenis berbeda.")
 
-                st.markdown('<div class="section-heading">Hasil Deteksi</div>', unsafe_allow_html=True)
+                st.markdown('<div class="sec-head">Perbandingan Cepat</div>', unsafe_allow_html=True)
                 c_orig, c_res = st.columns(2)
                 with c_orig:
                     st.image(image_np, caption="Gambar Asli", use_container_width=True)
                 with c_res:
                     st.image(result_img, caption="Hasil Deteksi", use_container_width=True)
+
+                if st.button("Lihat Detail & Tabel di Halaman Hasil", type="primary"):
+                    st.session_state["page"] = "Hasil Deteksi"
+                    st.rerun()
     else:
-        st.markdown(
-            """
-            <div class="clean-card" style="text-align:center; padding:2.5rem;">
-                <h3>Belum Ada Gambar Dipilih</h3>
-                <p>Silakan unggah gambar berformat JPG, JPEG, atau PNG, atau pilih salah satu gambar pada tab Gambar Demo.</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.info("Silakan unggah gambar (JPG, JPEG, PNG) atau pilih gambar pada tab Gambar Demo terlebih dahulu.")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Page: Detection Results
+# Page 3: Hasil Deteksi
 # ═══════════════════════════════════════════════════════════════════════════
 
-elif page == "Detection Results":
-    render_header(
-        "Laporan Analisis",
-        "Detection Results",
-        "Visualisasi perbandingan gambar, ringkasan statistik, tabel detail objek, dan ekspor hasil.",
+elif page == "Hasil Deteksi":
+    st.markdown(
+        """
+        <div class="page-title-bar">
+            <h1>Hasil Deteksi &amp; Statistik</h1>
+            <p>Ringkasan jumlah satwa, perbandingan visual, tabel koordinat bounding box, dan unduhan gambar.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     detections = st.session_state.get("detections")
@@ -692,32 +752,34 @@ elif page == "Detection Results":
     if not detections or result_image is None:
         st.markdown(
             """
-            <div class="clean-card" style="text-align:center; padding:2.5rem;">
-                <h3>Belum Ada Hasil Deteksi</h3>
-                <p>Silakan jalankan proses deteksi terlebih dahulu pada halaman <strong>Animal Detection</strong>.</p>
+            <div class="surface-card" style="text-align:center; padding:2.2rem;">
+                <h3>Belum Ada Data Deteksi</h3>
+                <p>Jalankan deteksi gambar terlebih dahulu pada menu <strong>Deteksi Hewan</strong>.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        if st.button("Ke Halaman Deteksi Hewan", type="primary"):
+            st.session_state["page"] = "Deteksi Hewan"
+            st.rerun()
     else:
         names = [d["name"] for d in detections]
         counter = Counter(names)
         top_name, top_count = counter.most_common(1)[0]
 
-        st.markdown('<div class="section-heading">Ringkasan Statistik</div>', unsafe_allow_html=True)
         s1, s2, s3, s4 = st.columns(4)
-        render_stat_card(s1, "Total Hewan", len(detections))
-        render_stat_card(s2, "Jenis Berbeda", len(counter))
-        render_stat_card(s3, "Paling Banyak", top_name)
-        render_stat_card(s4, f"Jumlah {top_name}", top_count)
+        render_metric(s1, "Total Hewan", len(detections))
+        render_metric(s2, "Jenis Berbeda", len(counter))
+        render_metric(s3, "Paling Banyak", top_name)
+        render_metric(s4, f"Jumlah {top_name}", top_count)
 
-        st.markdown('<div class="section-heading">Jumlah per Jenis Hewan</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sec-head">Jumlah Masing-Masing Jenis Hewan</div>', unsafe_allow_html=True)
         sp_cols = st.columns(min(len(counter), 4))
         for i, (name, count) in enumerate(counter.most_common()):
             with sp_cols[i % len(sp_cols)]:
                 st.markdown(
                     f"""
-                    <div class="species-pill" style="margin-bottom:0.5rem;">
+                    <div class="species-badge">
                         <span class="sp-name">{name}</span>
                         <span class="sp-count">{count}</span>
                     </div>
@@ -725,14 +787,14 @@ elif page == "Detection Results":
                     unsafe_allow_html=True,
                 )
 
-        st.markdown('<div class="section-heading">Perbandingan Gambar</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sec-head">Perbandingan Gambar Asli &amp; Hasil</div>', unsafe_allow_html=True)
         img_col1, img_col2 = st.columns(2)
         with img_col1:
             st.image(original_image, caption="Gambar Asli", use_container_width=True)
         with img_col2:
-            st.image(result_image, caption="Hasil Deteksi (Bounding Box & Confidence)", use_container_width=True)
+            st.image(result_image, caption="Hasil Deteksi (Bounding Box, Label & Confidence)", use_container_width=True)
 
-        st.markdown('<div class="section-heading">Tabel Detail Deteksi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sec-head">Tabel Detail Deteksi</div>', unsafe_allow_html=True)
         table_data = []
         for i, d in enumerate(detections, 1):
             x1, y1, x2, y2 = d["bbox"]
@@ -749,15 +811,13 @@ elif page == "Detection Results":
                     "Tinggi (px)": y2 - y1,
                 }
             )
+        st.dataframe(pd.DataFrame(table_data), use_container_width=True, hide_index=True)
 
-        df = pd.DataFrame(table_data)
-        st.dataframe(df, use_container_width=True, hide_index=True)
-
-        st.markdown('<div class="section-heading">Unduh Hasil Deteksi</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sec-head">Unduh Gambar Hasil</div>', unsafe_allow_html=True)
         dl1, dl2 = st.columns(2)
         with dl1:
             st.download_button(
-                label="Unduh Gambar (PNG)",
+                label="Unduh Format PNG",
                 data=image_to_bytes(result_image, "PNG"),
                 file_name="animal_detection_result.png",
                 mime="image/png",
@@ -765,7 +825,7 @@ elif page == "Detection Results":
             )
         with dl2:
             st.download_button(
-                label="Unduh Gambar (JPG)",
+                label="Unduh Format JPG",
                 data=image_to_bytes(result_image, "JPEG"),
                 file_name="animal_detection_result.jpg",
                 mime="image/jpeg",
@@ -774,24 +834,15 @@ elif page == "Detection Results":
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Page: About
+# Page 4: Tentang
 # ═══════════════════════════════════════════════════════════════════════════
 
-elif page == "About":
-    render_header(
-        "Informasi Aplikasi",
-        "About",
-        "Arsitektur sistem, teknologi Computer Vision, daftar kelas hewan, dan tim pengembang.",
-    )
-
+elif page == "Tentang":
     st.markdown(
         """
-        <div class="clean-card">
-            <h3>Animal Detection &amp; Counting System</h3>
-            <p>
-                Aplikasi Computer Vision berbasis web untuk mendeteksi dan menghitung berbagai jenis hewan
-                secara otomatis dari gambar menggunakan model <strong>YOLO (You Only Look Once)</strong> dari Ultralytics.
-            </p>
+        <div class="page-title-bar">
+            <h1>Tentang Aplikasi &amp; Teknologi</h1>
+            <p>Informasi mengenai sistem deteksi satwa, model YOLO, dan tim pengembang.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -801,12 +852,12 @@ elif page == "About":
     with t1:
         st.markdown(
             """
-            <div class="clean-card" style="min-height: 240px;">
-                <h3>Arsitektur YOLO</h3>
+            <div class="surface-card" style="min-height:220px;">
+                <h3>Deteksi Satwa dengan YOLO</h3>
                 <p>
-                    YOLO memproses seluruh gambar dalam satu kali forward pass untuk memprediksi bounding box,
-                    kelas objek, dan skor confidence secara cepat dan akurat, diikuti Non-Maximum Suppression (NMS)
-                    agar setiap objek terhitung tepat satu kali.
+                    YOLO (You Only Look Once) memproses gambar secara menyeluruh dalam satu tahap inferensi untuk
+                    memprediksi posisi bounding box, kategori satwa, dan tingkat keyakinan (confidence).
+                    Proses Non-Maximum Suppression (NMS) memastikan satu objek hewan hanya dihitung satu kali.
                 </p>
             </div>
             """,
@@ -815,12 +866,12 @@ elif page == "About":
     with t2:
         st.markdown(
             """
-            <div class="clean-card" style="min-height: 240px;">
-                <h3>Teknologi yang Digunakan</h3>
+            <div class="surface-card" style="min-height:220px;">
+                <h3>Perangkat &amp; Library</h3>
                 <ul style="margin:0; padding-left:1.2rem;">
-                    <li><strong>Python &amp; Streamlit</strong> — Framework aplikasi web</li>
-                    <li><strong>Ultralytics YOLO</strong> — Model deteksi objek</li>
-                    <li><strong>OpenCV &amp; Pillow</strong> — Pemrosesan dan anotasi gambar</li>
+                    <li><strong>Python &amp; Streamlit</strong> — Antarmuka aplikasi web</li>
+                    <li><strong>Ultralytics YOLO</strong> — Model deteksi objek (Custom &amp; COCO)</li>
+                    <li><strong>OpenCV &amp; Pillow</strong> — Pemrosesan serta anotasi citra</li>
                     <li><strong>Pandas &amp; NumPy</strong> — Pengolahan data &amp; tabel hasil</li>
                 </ul>
             </div>
@@ -828,7 +879,8 @@ elif page == "About":
             unsafe_allow_html=True,
         )
 
-    st.markdown('<div class="section-heading">Kelas Hewan yang Didukung</div>', unsafe_allow_html=True)
+    selected_model_key = model_options[st.session_state["selected_model_label"]]
+    st.markdown('<div class="sec-head">Daftar Hewan yang Didukung</div>', unsafe_allow_html=True)
     if selected_model_key == "coco":
         animal_list = list(COCO_ANIMAL_NAMES.values())
     else:
@@ -844,14 +896,14 @@ elif page == "About":
             with a_cols[i % len(a_cols)]:
                 st.markdown(
                     f"""
-                    <div class="stat-card" style="margin-bottom:0.6rem; text-align:center;">
-                        <div class="stat-value" style="font-size:1.05rem;">{name.capitalize()}</div>
+                    <div class="metric-card" style="margin-bottom:0.6rem; text-align:center;">
+                        <div class="metric-value" style="font-size:1.05rem;">{name.capitalize()}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
 
-    st.markdown('<div class="section-heading">Tim Pengembang — Kelompok 4</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec-head">Tim Pengembang — Kelompok 4</div>', unsafe_allow_html=True)
     team = [
         ("M. Anis Fathin", "2408107010045"),
         ("Khalish Aufa", "2408107010068"),
@@ -861,9 +913,9 @@ elif page == "About":
     for col, (name, nim) in zip(team_cols, team):
         col.markdown(
             f"""
-            <div class="clean-card" style="text-align:center;">
-                <h3 style="margin-bottom:0.25rem;">{name}</h3>
-                <p style="margin:0; color:#60a5fa; font-weight:600;">{nim}</p>
+            <div class="surface-card" style="text-align:center;">
+                <h3 style="margin-bottom:0.2rem;">{name}</h3>
+                <p style="margin:0; color:#b4690e; font-weight:600;">{nim}</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -871,7 +923,7 @@ elif page == "About":
 
 st.markdown(
     """
-    <div class="app-footer">
+    <div class="site-footer">
         Animal Detection &amp; Counting System &middot; Kelompok 4 &middot; UAS Praktikum Visi Komputer 2026
     </div>
     """,
