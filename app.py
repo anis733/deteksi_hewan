@@ -61,7 +61,7 @@ section[data-testid="stSidebar"],
 }
 
 header[data-testid="stHeader"] {
-    background-color: #f5f2eb !important;
+    background-color: transparent !important;
 }
 
 html, body {
@@ -75,8 +75,8 @@ html, body {
 }
 
 .block-container {
-    padding-top: 1.25rem;
-    padding-bottom: 6.5rem;
+    padding-top: 4rem !important;
+    padding-bottom: 6.5rem !important;
     max-width: 1160px;
 }
 
